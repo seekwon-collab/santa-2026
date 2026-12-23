@@ -715,11 +715,11 @@ const RIDDLES = [
     hint: 'Santa puts small presents inside me.', a: ['stocking', 'sock', 'christmasstocking', 'christmassock'], show: 'a stocking' },
 ];
 const MATHS = [
-  { title: '1단계 · 굴뚝 문제', a: 8,
-    q: '산타가 깊이 17m인 굴뚝 바닥에서 기어 올라옵니다.<br>한 번에 3m를 올라가지만, 숨을 고르는 동안 1m씩 미끄러집니다.<br><br>산타는 몇 번째 오르기에서 굴뚝 밖으로 나올까요?',
-    hints: ['굴뚝 밖으로 나오면 더는 미끄러지지 않아요.', '7번 오르고 난 뒤 산타는 몇 m에 있을까요?'] },
+  { title: '1단계 · 굴뚝 문제', a: 3,
+    q: '산타가 깊이 7m인 굴뚝 바닥에서 기어 올라옵니다.<br>한 번에 3m를 올라가지만, 숨을 고르는 동안 1m씩 미끄러집니다.<br><br>산타는 몇 번째 오르기에서 굴뚝 밖으로 나올까요?',
+    hints: ['굴뚝 밖으로 나오면 더는 미끄러지지 않아요.', '2번 오르고 난 뒤 산타는 몇 m에 있을까요?'] },
   { title: '2단계 · 자루 문제', a: 5,
-    q: '굴뚝 밖 썰매에는 빨간 자루와 초록 자루가 모두 8개 있습니다.<br>빨간 자루에는 사탕이 3개씩, 초록 자루에는 5개씩 들어 있고, 사탕은 모두 34개입니다.<br><br>초록 자루의 수가 바로 선물의 개수입니다. 선물은 몇 개일까요?',
+    q: '굴뚝 밖 썰매에는 빨간 자루와 초록 자루가 모두 8개 있습니다.<br>빨간 자루에는 사탕이 3개씩(1단계의 답!), 초록 자루에는 5개씩 들어 있고, 사탕은 모두 34개입니다.<br><br>초록 자루의 수가 바로 선물의 개수입니다. 선물은 몇 개일까요?',
     hints: ['자루 8개가 모두 빨간 자루라면 사탕은 몇 개일까요?', '빨간 자루 하나를 초록 자루로 바꾸면 사탕이 몇 개 늘어날까요?'] },
 ];
 const quiz = { r: 0, m: 0 };
@@ -759,7 +759,7 @@ function qRender() {
   } else if (qView === 'math') {
     const m = MATHS[quiz.m], open = Math.min(m.hints.length, qWrong >= 4 ? 2 : qWrong >= 2 ? 1 : 0);
     h = `<h2>🔢 선물이 몇 개예요?</h2><p class="qSub">${m.title}</p>`
-      + (quiz.m === 1 ? '<div class="qNote">1단계 정답은 8! 이 숫자가 2단계 문제에 들어가요.</div>' : '<div class="qNote">두 문제를 모두 풀어야 선물 개수를 알 수 있어요.</div>')
+      + (quiz.m === 1 ? '<div class="qNote">1단계 정답은 3! 이 숫자가 2단계 문제에 들어가요.</div>' : '<div class="qNote">두 문제를 모두 풀어야 선물 개수를 알 수 있어요.</div>')
       + `<div class="qText">${m.q}</div>`
       + `<form class="qRow" data-form="math"><input id="qIn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="숫자"><button class="qBtn">확인</button></form>`
       + `<div class="qRow"><button class="qBtn sub" data-act="hint" ${open > qHints ? '' : 'disabled'}>💡 힌트 ${Math.min(qHints + 1, m.hints.length)}</button><button class="qBtn sub" data-act="menu">←</button></div>`
