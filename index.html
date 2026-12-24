@@ -738,7 +738,7 @@ const GATE_LOW = [
   'Six is close, but still not nice enough. No present this time.',
 ];
 const GATE_TEN = ['Really?', 'Are you sure?', 'Hmm...', 'I don\'t think so... You have to be honest.'];
-const GATE_OK = 'Thank you for being honest. Everyone makes mistakes. Nobody can be nice all the time, but trying is what matters. Try to be a good person to your parents, your friends, and your teachers. And be good to yourself, too.';
+const GATE_OK = 'Thank you for being honest. Nobody can be nice all the time, but trying is what matters. Try to be a good person to your parents, your friends, and your teachers. And be good to yourself, too.';
 const quiz = { r: 0, m: 0, g: 0 };
 try { const sv = JSON.parse(localStorage.getItem('santaQuiz') || '{}'); quiz.r = Math.min(3, sv.r | 0); quiz.m = Math.min(2, sv.m | 0); quiz.g = sv.g ? 1 : 0; } catch (e) {}
 if (qs.get('reset')) { quiz.r = 0; quiz.m = 0; quiz.g = 0; }
