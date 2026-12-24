@@ -172,6 +172,10 @@
   .qHint { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 215, 106, .14); color: var(--gold); font-size: 15px; font-weight: 700; line-height: 1.45; }
   .qSanta { margin: 12px 0; padding: 18px 14px; border-radius: 18px; background: #fff; color: #1a2340; text-align: center; font-size: 20px; font-weight: 800; line-height: 1.5; }
   .qSanta .big { font-size: 60px; display: block; margin-bottom: 6px; }
+  .gGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 10px; }
+  .gGrid .qBtn { padding: 12px 0; background: rgba(255,255,255,.12); border: 1px solid var(--line); }
+  .gGrid .qBtn.on { background: var(--red); border-color: var(--red); }
+  .gSay { margin: 12px 0 0; padding: 14px; border-radius: 16px; background: #fff; color: #1a2340; font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; line-height: 1.5; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   .shake { animation: shake .35s; }
   .hidden { display: none !important; }
@@ -722,9 +726,23 @@ const MATHS = [
     q: '굴뚝 밖 썰매에는 빨간 자루와 초록 자루가 모두 8개 있습니다.<br>빨간 자루에는 사탕이 3개씩(1단계의 답!), 초록 자루에는 5개씩 들어 있고, 사탕은 모두 34개입니다.<br><br>초록 자루의 수가 바로 선물의 개수입니다. 선물은 몇 개일까요?',
     hints: ['자루 8개가 모두 빨간 자루라면 사탕은 몇 개일까요?', '빨간 자루 하나를 초록 자루로 바꾸면 사탕이 몇 개 늘어날까요?'] },
 ];
-const quiz = { r: 0, m: 0 };
-try { const sv = JSON.parse(localStorage.getItem('santaQuiz') || '{}'); quiz.r = Math.min(3, sv.r | 0); quiz.m = Math.min(2, sv.m | 0); } catch (e) {}
-if (qs.get('reset')) { quiz.r = 0; quiz.m = 0; }
+// 첫 질문: 올해 착한 아이였나요? (0~10점)
+const GATE_Q = 'Were you a good kid this year? What score would you give yourself, from 0 to 10?';
+const GATE_LOW = [
+  'Zero? Oh no! You were not nice at all. No present this time.',
+  'Only one? That is not nice enough. No present this time.',
+  'Two is too low. Santa has no present for you this time.',
+  'Three? You need to be much nicer. No present this time.',
+  'Four is not enough. Sorry, no present this time.',
+  'Five? Only half nice. That is not enough for a present this time.',
+  'Six is close, but still not nice enough. No present this time.',
+];
+const GATE_TEN = ['Really?', 'Are you sure?', 'Hmm...', 'I don\'t think so... You have to be honest.'];
+const GATE_OK = 'Thank you for being honest. Nobody can be nice all the time, but trying is what matters. Try to be a good person to your parents, your friends, and your teachers. And be good to yourself, too.';
+const quiz = { r: 0, m: 0, g: 0 };
+try { const sv = JSON.parse(localStorage.getItem('santaQuiz') || '{}'); quiz.r = Math.min(3, sv.r | 0); quiz.m = Math.min(2, sv.m | 0); quiz.g = sv.g ? 1 : 0; } catch (e) {}
+if (qs.get('reset')) { quiz.r = 0; quiz.m = 0; quiz.g = 0; }
+let gSay = '', gPick = -1, gTens = 0, gOk = false;
 const saveQuiz = () => { try { localStorage.setItem('santaQuiz', JSON.stringify(quiz)); } catch (e) {} };
 let qView = 'menu', qWrong = 0, qFlash = '', qHints = 0, qWasClosed = false;
 
@@ -745,6 +763,14 @@ function qRender() {
   if (now() >= QUIZ_CLOSE) {
     h = `<h2>🌙 비밀 질문은 닫혔어요</h2><p class="qSub">밤 10시가 지났어요. 이제 잘 준비를 해요!</p>`
       + (quiz.m >= 2 ? '<div class="qSanta"><span class="big">🎅</span>산타가 선물을 5개 가져가요!<br>🎁🎁🎁🎁🎁</div>' : '<div class="qSanta"><span class="big">🎅</span>선물은 내일 아침에<br>직접 확인해 보세요!</div>');
+  } else if (!quiz.g) {
+    let nums = '';
+    for (let i = 0; i <= 10; i++) nums += `<button class="qBtn${i === gPick ? ' on' : ''}" data-score="${i}">${i}</button>`;
+    h = `<h2>🎅 산타의 첫 질문</h2><p class="qSub">솔직하게 점수를 골라 보세요</p>`
+      + `<div class="qText en">${GATE_Q}</div>`
+      + (gOk ? '' : `<div class="gGrid">${nums}</div>`)
+      + (gSay ? `<div class="gSay">🎅 ${gSay}</div>` : '')
+      + `<div class="qRow"><button class="qBtn sub" data-act="gspeak">🔊 듣기</button>${gOk ? '<button class="qBtn" data-act="gnext" style="flex:1">질문 보러 가기 →</button>' : ''}</div>`;
   } else if (qView === 'riddle' && quiz.r >= 3) {
     h = `<h2>🎁 선물이 뭐예요?</h2><div class="qSanta"><span class="big">🎅</span>Ho ho ho! Great job!<br>But the present is a secret…<br>기대하세요~ 🎁</div>` + back;
   } else if (qView === 'riddle') {
@@ -782,8 +808,19 @@ function qMiss(text) {
   $('qPanel').classList.remove('shake'); void $('qPanel').offsetWidth; $('qPanel').classList.add('shake');
 }
 $('qBody').addEventListener('click', e => {
+  const sc = e.target.closest('[data-score]');
+  if (sc && !quiz.g && now() < QUIZ_CLOSE) {
+    const n = +sc.dataset.score; gPick = n;
+    if (n === 10) { gTens++; gSay = GATE_TEN[Math.min(gTens, 4) - 1]; }
+    else { gTens = 0; if (n >= 7) { gSay = GATE_OK; gOk = true; sfx('shimmer', 0.8); } else gSay = GATE_LOW[n]; }
+    qRender(); speak(gSay);
+    if (!gOk) { $('qPanel').classList.remove('shake'); void $('qPanel').offsetWidth; $('qPanel').classList.add('shake'); }
+    return;
+  }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act;
+  if (act === 'gspeak') { speak(gSay ? gSay : GATE_Q); return; }
+  if (act === 'gnext') { quiz.g = 1; saveQuiz(); qGo('menu'); return; }
   if (act === 'menu' || act === 'riddle' || act === 'math') qGo(act);
   else if (act === 'speak') speak(RIDDLES[quiz.r].q.join(' '));
   else if (act === 'hint') { const keep = $('qIn').value; qHints++; qRender(); $('qIn').value = keep; }
