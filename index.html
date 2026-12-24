@@ -188,7 +188,7 @@
   <button id="muteBtn" class="round" aria-label="소리 끄기">🔊</button>
 </div>
 
-<div id="homeTag" class="tag hidden">🏠 우리 집</div>
+<div id="homeTag" class="tag hidden">🏠 비발디 파크</div>
 <div id="bubble"></div>
 <div id="toast"></div>
 
@@ -196,10 +196,10 @@
   <div id="quick">
     <button id="quizBtn" class="pill">🔒 비밀 질문</button>
     <button id="findBtn" class="pill">🎅 산타 찾기</button>
-    <button id="homeBtn" class="pill">🏠 우리 집</button>
+    <button id="homeBtn" class="pill">🏠 비발디 파크</button>
   </div>
   <div id="card">
-    <div id="cdLabel">산타가 우리 집에 오기까지</div>
+    <div id="cdLabel">산타가 비발디 파크에 오기까지</div>
     <div id="cd">--:--:--</div>
     <div id="stats">
       <div class="stat"><b id="km">-</b><span>남은 거리</span></div>
@@ -254,7 +254,7 @@ if (now() >= EXPIRE) {
 }
 
 /* ───────── 경로 (이름, 위도, 경도, 12월 24일 0시 기준 시각) ───────── */
-const HOME = { name: '우리 집', lat: 37.645, lon: 127.681 };
+const HOME = { name: '비발디 파크', lat: 37.645, lon: 127.681 };
 const ROUTE = [
   ['북극 산타 마을', 88, 20, 17],
   ['러시아 아나디리', 64.73, 177.51, 18.3],
@@ -330,7 +330,7 @@ function santaAt(t) {
   let i = 0;
   while (i < WP.length - 2 && t >= WP[i + 1].t) i++;
   s.seg = i;
-  if (SEG[i].ang < 1e-6) { s.u = WP[i].u.clone(); return s; }      // 우리 집에 머무는 중
+  if (SEG[i].ang < 1e-6) { s.u = WP[i].u.clone(); return s; }      // 비발디 파크에 머무는 중
   s.g = ease((t - WP[i].t) / (WP[i + 1].t - WP[i].t));
   s.u = slerp(WP[i].u, WP[i + 1].u, s.g);
   s.r = alt(i, s.g);
@@ -440,7 +440,7 @@ function paintRoute(s, t) {
   cityMesh.instanceColor.needsUpdate = true;
 }
 
-// 우리 집
+// 비발디 파크
 const home = new THREE.Group();
 {
   const wall = new THREE.Mesh(new THREE.BoxGeometry(1, 0.8, 1), new THREE.MeshLambertMaterial({ color: 0xfff1d6 }));
@@ -670,14 +670,14 @@ function santaLine(t) {
   const s = state, km = kmToHome(s);
   if (s.phase === 'pre') return ['호호호! 순록들이랑 출발 준비 중이란다!', '선물을 썰매에 가득 싣고 있어요!', '루돌프 코가 반짝반짝 빛나고 있어!'];
   if (s.phase === 'post') return ['호호호! 올해도 선물 배달 끝!', '내년에 또 만나자꾸나!'];
-  if (s.seg === HOME_I) return ['쉿! 지금 우리 집에 선물을 놓고 있단다!'];
+  if (s.seg === HOME_I) return ['쉿! 지금 비발디 파크에 선물을 놓고 있단다!'];
   const to = WP[s.seg + 1].name, lines = [
     '호호호! 메리 크리스마스!',
     `지금 ${to}(으)로 날아가는 중이란다!`,
     `선물을 벌써 ${fmt(giftsAt(t))}개나 배달했어!`,
     '루돌프 코가 반짝반짝! 길을 밝혀 준단다!',
   ];
-  if (s.seg < HOME_I) lines.push(`우리 집까지 ${fmt(km)}km 남았어!`, '일찍 자는 착한 친구에게 먼저 갈 거야!');
+  if (s.seg < HOME_I) lines.push(`비발디 파크까지 ${fmt(km)}km 남았어!`, '일찍 자는 착한 친구에게 먼저 갈 거야!');
   else lines.push('선물은 잘 받았니? 호호호!');
   return lines;
 }
@@ -693,7 +693,7 @@ function onTap(x, y) {
   const hp = toScreen(homeU);
   if (hp.vis && Math.hypot(hp.x - x, hp.y - y) < 40) {
     const t = now();
-    say(t < ARRIVE ? `우리 집이에요! 산타가 ${hms(ARRIVE - t)} 뒤에 와요` : '우리 집이에요! 산타가 다녀갔어요 🎁', 'home');
+    say(t < ARRIVE ? `비발디 파크예요! 산타가 ${hms(ARRIVE - t)} 뒤에 와요` : '비발디 파크예요! 산타가 다녀갔어요 🎁', 'home');
     sfx('shimmer', 0.6);
     return;
   }
@@ -828,16 +828,16 @@ function hud() {
   let status;
   if (s.phase === 'pre') status = `북극에서 출발 준비 중 · 출발까지 ${hms(T0 - t)}`;
   else if (s.phase === 'post') status = '북극 산타 마을에서 쉬는 중';
-  else if (s.seg === HOME_I) status = '우리 집에 선물 배달 중! 🎁';
+  else if (s.seg === HOME_I) status = '비발디 파크에 선물 배달 중! 🎁';
   else status = `${WP[s.seg].name} → ${WP[s.seg + 1].name}`;
   $('status').textContent = status;
 
   const cd = $('cd');
   if (t < ARRIVE) {
-    $('cdLabel').textContent = '산타가 우리 집에 오기까지'; cd.textContent = hms(ARRIVE - t); cd.classList.remove('done');
+    $('cdLabel').textContent = '산타가 비발디 파크에 오기까지'; cd.textContent = hms(ARRIVE - t); cd.classList.remove('done');
     $('km').textContent = fmt(kmToHome(s)) + 'km';
   } else {
-    $('cdLabel').textContent = s.seg === HOME_I ? '산타가 우리 집에 도착했어요!' : '산타가 다녀갔어요!';
+    $('cdLabel').textContent = s.seg === HOME_I ? '산타가 비발디 파크에 도착했어요!' : '산타가 다녀갔어요!';
     cd.textContent = '메리 크리스마스 🎄'; cd.classList.add('done');
     $('km').textContent = '도착!';
   }
@@ -850,7 +850,7 @@ function hud() {
   else { bed.textContent = '🎁 일어나면 선물을 찾아보세요!'; bed.classList.add('gift'); }
 
   if (lastSeg !== null && s.seg > lastSeg && s.phase === 'fly') {
-    if (s.seg === HOME_I) { toast('🎁 산타가 우리 집에 도착했어요!', 6000); sfx('hoho'); sfx('shimmer'); burst(santaPos, 60, 0.3); }
+    if (s.seg === HOME_I) { toast('🎁 산타가 비발디 파크에 도착했어요!', 6000); sfx('hoho'); sfx('shimmer'); burst(santaPos, 60, 0.3); }
     else { toast(`🎁 ${WP[s.seg].name} 배달 완료!`); sfx('shimmer', 0.7); }
   }
   lastSeg = s.seg;
@@ -891,7 +891,7 @@ function frame(ms) {
   camera.lookAt(0, 0, 0);
   camera.updateMatrixWorld();
 
-  // 우리 집
+  // 비발디 파크
   home.scale.setScalar(0.012 * cam.dist);
   const pulse = (time * 0.7) % 1;
   ring.scale.setScalar(0.02 + pulse * 0.07); ring.material.opacity = 0.85 * (1 - pulse);
